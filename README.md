@@ -74,6 +74,7 @@ http://localhost:5173/?from=almaty&to=astana
 | `npm run dev` | Запустить сервер разработки |
 | `npm test` | Однократно выполнить тесты Vitest |
 | `npm run build` | Проверить TypeScript и собрать приложение в `dist/` |
+| `npm run build:pages` | Собрать приложение с путями `/QazRoute/` для GitHub Pages |
 | `npm run preview` | Открыть локальный просмотр готовой сборки |
 
 Для просмотра сборки выполните:
@@ -84,6 +85,27 @@ npm run preview
 ```
 
 Откройте адрес, который появится в терминале. Папка `dist/` содержит статические файлы, пригодные для размещения на статическом хостинге.
+
+## Автоматический деплой через GitHub Actions
+
+Адрес приложения: **[https://akoncore.github.io/QazRoute/](https://akoncore.github.io/QazRoute/)**.
+
+Workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) запускается после каждого push в `main`:
+
+1. Устанавливает Node.js 24 и зависимости через `npm ci`.
+2. Запускает тесты Vitest.
+3. Проверяет TypeScript и собирает приложение командой `npm run build:pages`.
+4. Загружает папку `dist/` и публикует её на GitHub Pages.
+
+Если тесты или сборка завершатся с ошибкой, новая версия не будет опубликована. Ход выполнения доступен во вкладке [Actions](https://github.com/akoncore/QazRoute/actions/workflows/deploy.yml).
+
+Для ручного запуска откройте **Actions → Deploy QazRoute to GitHub Pages → Run workflow → main → Run workflow**.
+
+В **Settings → Pages → Build and deployment → Source** должен быть выбран **GitHub Actions**. Для этого репозитория настройка уже включена. Добавлять личный токен в Secrets не требуется: workflow использует встроенную авторизацию GitHub Actions.
+
+Режим `github-pages` в `vite.config.ts` задаёт базовый путь `/QazRoute/`. Обычная команда `npm run build` сохраняет путь `/` для размещения в корне домена. Если вы переименуете репозиторий, измените путь для GitHub Pages в конфигурации Vite.
+
+Настройка основана на [руководстве Vite](https://vite.dev/guide/static-deploy.html#github-pages) и [документации GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
 ## Как рассчитываются маршруты
 
@@ -117,6 +139,7 @@ npm run preview
 
 ```text
 QazRoute/
+├── .github/workflows/deploy.yml  # Автоматическая сборка и деплой на GitHub Pages
 ├── src/
 │   ├── components/
 │   │   ├── CitySelect.tsx          # Поле выбора города
